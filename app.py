@@ -14,6 +14,7 @@ app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-key")
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 print("DATABASE URL CONFIGURED:",bool(DATABASE_URL))
+print("DATABASE RELATED KEYS:",[k for k in os.environ if "DATABASE" in k.upper()])
 ADMIN_USERNAME = (os.environ.get("ADMIN_USERNAME") or "").strip()
 ADMIN_PASSWORD = (os.environ.get("ADMIN_PASSWORD")or "").strip()
 

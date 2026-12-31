@@ -12,8 +12,8 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-key")
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
-ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME")
-ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME").split()
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD").split()
 
 
 def get_db_connection():
@@ -96,7 +96,7 @@ def contact():
 def admin_login():
 
     if request.method == "POST":
-        username = request.form.get("username", "")
+        username = request.form.get("username","").split()
         password = request.form.get("password", "")
 
         if (

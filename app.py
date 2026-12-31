@@ -13,6 +13,7 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-key")
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
+print("DATABASE URL CONFIGURED:",bool(DATABASE_URL))
 ADMIN_USERNAME = (os.environ.get("ADMIN_USERNAME") or "").strip()
 ADMIN_PASSWORD = (os.environ.get("ADMIN_PASSWORD")or "").strip()
 
@@ -101,6 +102,7 @@ def admin_login():
         print("ADMIN USER CONFIGURED:",bool(ADMIN_USERNAME))
         print("ADMIN PASSWORD CONFIGURED:",bool(ADMIN_PASSWORD))
         print("ADMIN ENV KEYS:",[k for k in os.environ if "ADMIN" in k])
+        
         if (
             ADMIN_USERNAME and ADMIN_PASSWORD
             and username == ADMIN_USERNAME

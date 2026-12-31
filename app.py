@@ -98,6 +98,8 @@ def admin_login():
     if request.method == "POST":
         username = request.form.get("username","").split()
         password = request.form.get("password", "")
+        print("ADMIN USER CONFIGURED:",bool(ADMIN_USERNAME))
+        print("ADMIN PASSWORD CONFIGURED:",bool(ADMIN_PASSWORD))
 
         if (
             ADMIN_USERNAME and ADMIN_PASSWORD

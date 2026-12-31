@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #070b16;
+            color: white;
+            padding: 25px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            color: #00e5ff;
+        }
+
+        .logout {
+            background: #ff4d67;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .stats {
+            background: #111827;
+            border: 1px solid #00e5ff55;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .stats h2 {
+            color: #00e5ff;
+            font-size: 32px;
+            margin-top: 10px;
+        }
+
+        .table-box {
+            background: #111827;
+            border-radius: 14px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #273449;
+        }
+
+        th {
+            color: #00e5ff;
+        }
+
+        td {
+            color: #d1d5db;
+        }
+
+        .delete-btn {
+            background: #ff4d67;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #9ca3af;
+        }
+
+        .flash {
+            color: #00e5ff;
+            margin-bottom: 15px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Admin Dashboard</h1>
+        <a href="{{ url_for('admin_logout') }}" class="logout">
+            Logout
+        </a>
+    </header>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="flash">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="stats">
+        <p>Total Contact Messages</p>
+        <h2>{{ total }}</h2>
+    </div>
+
+    <div class="table-box">
+
+        <h2 style="margin-bottom:20px;">Contact Messages</h2>
+
+        {% if messages %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Subject</th>
+                    <th>Message</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in messages %}
+                <tr>
+                    <td>{{ item.id }}</td>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.email }}</td>
+                    <td>{{ item.subject }}</td>
+                    <td>{{ item.message }}</td>
+                    <td>{{ item.created_at }}</td>
+
+                    <td>
+                        <form
+                            method="POST"
+                            action="{{ url_for('delete_message', message_id=item.id) }}"
+                            onsubmit="return confirm('Delete this message?')"
+                        >
+                            <button class="delete-btn" type="submit">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+
+        <div class="empty">
+            No messages received yet.
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</body>
+</html>

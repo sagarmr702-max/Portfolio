@@ -2,12 +2,18 @@ import os
 from urllib.parse import urlparse, unquote
 
 import pg8000
-from flask import Flask, render_template, request, redirect, url_for, flash
+from flask import (
+    Flask, render_template, request,
+    redirect, url_for, flash, session
+)
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "portfolio_secret_key")
+
+app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-key")
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
 
 
 def get_db_connection():
@@ -50,6 +56,7 @@ def home():
     return render_template("index.html")
 
 
+# CONTACT FORM
 @app.route("/contact", methods=["POST"])
 def contact():
     name = request.form.get("name", "").strip()
@@ -65,18 +72,6 @@ def contact():
 
     try:
         cursor = conn.cursor()
-
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS contacts (
-                id BIGSERIAL PRIMARY KEY,
-                name TEXT NOT NULL,
-                email TEXT NOT NULL,
-                subject TEXT NOT NULL,
-                message TEXT NOT NULL,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            )
-        """)
-
         cursor.execute("""
             INSERT INTO contacts (name, email, subject, message)
             VALUES (%s, %s, %s, %s)
@@ -94,6 +89,102 @@ def contact():
 
     flash("Your message has been submitted successfully!")
     return redirect(url_for("home") + "#contact")
+
+
+# ADMIN LOGIN
+@app.route("/admin/login", methods=["GET", "POST"])
+def admin_login():
+
+    if request.method == "POST":
+        username = request.form.get("username", "")
+        password = request.form.get("password", "")
+
+        if (
+            ADMIN_USERNAME and ADMIN_PASSWORD
+            and username == ADMIN_USERNAME
+            and password == ADMIN_PASSWORD
+        ):
+            session.clear()
+            session["admin_logged_in"] = True
+            return redirect(url_for("admin_dashboard"))
+
+        flash("Invalid username or password.")
+
+    return render_template("admin_login.html")
+
+
+# ADMIN DASHBOARD
+@app.route("/admin")
+def admin_dashboard():
+
+    if not session.get("admin_logged_in"):
+        return redirect(url_for("admin_login"))
+
+    create_table()
+
+    conn = get_db_connection()
+
+    try:
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT id, name, email, subject, message, created_at
+            FROM contacts
+            ORDER BY created_at DESC
+        """)
+
+        rows = cursor.fetchall()
+        columns = [col[0] for col in cursor.description]
+
+        messages = [
+            dict(zip(columns, row)) for row in rows
+        ]
+
+        cursor.close()
+
+    finally:
+        conn.close()
+
+    return render_template(
+        "admin.html",
+        messages=messages,
+        total=len(messages)
+    )
+
+
+# DELETE MESSAGE
+@app.route("/admin/delete/<int:message_id>", methods=["POST"])
+def delete_message(message_id):
+
+    if not session.get("admin_logged_in"):
+        return redirect(url_for("admin_login"))
+
+    conn = get_db_connection()
+
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "DELETE FROM contacts WHERE id = %s",
+            (message_id,)
+        )
+        conn.commit()
+        cursor.close()
+
+    except Exception:
+        conn.rollback()
+        raise
+
+    finally:
+        conn.close()
+
+    flash("Message deleted successfully.")
+    return redirect(url_for("admin_dashboard"))
+
+
+# ADMIN LOGOUT
+@app.route("/admin/logout")
+def admin_logout():
+    session.clear()
+    return redirect(url_for("admin_login"))
 
 
 if __name__ == "__main__":

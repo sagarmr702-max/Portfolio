@@ -100,7 +100,7 @@ def admin_login():
         password = request.form.get("password", "")
         print("ADMIN USER CONFIGURED:",bool(ADMIN_USERNAME))
         print("ADMIN PASSWORD CONFIGURED:",bool(ADMIN_PASSWORD))
-
+        print("ADMIN ENV KEYS:",[k for k in os.environ if "ADMIN" in k])
         if (
             ADMIN_USERNAME and ADMIN_PASSWORD
             and username == ADMIN_USERNAME

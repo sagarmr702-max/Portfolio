@@ -12,8 +12,8 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-key")
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
-ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME").split()
-ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD").split()
+ADMIN_USERNAME = (os.environ.get("ADMIN_USERNAME") or "").split()
+ADMIN_PASSWORD = (os.environ.get("ADMIN_PASSWORD")or "").split()
 
 
 def get_db_connection():

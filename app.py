@@ -7,14 +7,14 @@ from flask import (
     redirect, url_for, flash, session
 )
 
+
 app = Flask(__name__)
 
 app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-key")
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
-ADMIN_USERNAME = (os.environ.get("ADMIN_USERNAME") or "").split()
-ADMIN_PASSWORD = (os.environ.get("ADMIN_PASSWORD")or "").split()
-
+ADMIN_USERNAME = (os.environ.get("ADMIN_USERNAME") or "").strip()
+ADMIN_PASSWORD = (os.environ.get("ADMIN_PASSWORD")or "").strip()
 
 def get_db_connection():
     if not DATABASE_URL:
@@ -96,7 +96,7 @@ def contact():
 def admin_login():
 
     if request.method == "POST":
-        username = request.form.get("username","").split()
+        username = request.form.get("username","").strip()
         password = request.form.get("password", "")
         print("ADMIN USER CONFIGURED:",bool(ADMIN_USERNAME))
         print("ADMIN PASSWORD CONFIGURED:",bool(ADMIN_PASSWORD))
